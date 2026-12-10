@@ -1,9 +1,9 @@
 {
-  "ultimo_pregao": "2026-12-08",
-  "linhas_ultimo": 12920,
-  "execucao": "2026-12-09T09:43:51-03:00",
+  "ultimo_pregao": "2026-12-09",
+  "linhas_ultimo": 12288,
+  "execucao": "2026-12-09T21:21:55-03:00",
   "processados_nesta_execucao": [
-    "2026-12-08"
+    "2026-12-09"
   ],
   "erros": [],
   "anos_carregados": [
