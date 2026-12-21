@@ -176,6 +176,28 @@ def anual(ano):
     print(f"{ano}: {sum(1 for l in linhas if l['mercado'] == 'vista')} linhas à vista")
 
 
+def ptax():
+    """PTAX de venda diária (BCB, série SGS 1) desde 2020 em data/ptax.csv. Falha não interrompe as cotações."""
+    try:
+        hoje = dt.datetime.now(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y")
+        url = ("https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados"
+               f"?formato=json&dataInicial=01/01/2020&dataFinal={hoje}")
+        r = requests.get(url, timeout=60)
+        r.raise_for_status()
+        dados = r.json()
+        if len(dados) < 100:
+            raise ValueError(f"série curta: {len(dados)} linhas")
+        with open(os.path.join(DATA, "ptax.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["data", "ptax_venda"])
+            for d in dados:
+                dd, mm, aa = d["data"].split("/")
+                w.writerow([f"{aa}-{mm}-{dd}", d["valor"]])
+        print(f"ptax.csv: {len(dados)} dias, último {dados[-1]['data']} = {dados[-1]['valor']}")
+    except Exception as e:
+        print(f"PTAX não atualizada: {e}")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--ano", type=int)
@@ -194,3 +216,4 @@ if __name__ == "__main__":
         anual(a.ano)
     else:
         diario()
+    ptax()
