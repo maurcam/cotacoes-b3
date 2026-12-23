@@ -198,6 +198,30 @@ def ptax():
         print(f"PTAX não atualizada: {e}")
 
 
+def cdi():
+    """CDI diário (BCB, série SGS 12, % ao dia) desde 2020 em data/cdi.csv. Falha não interrompe as cotações."""
+    try:
+        hoje = dt.datetime.now(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y")
+        dados = []
+        for ini, fim in (("01/01/2020", "31/12/2024"), ("01/01/2025", hoje)):
+            url = ("https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados"
+                   f"?formato=json&dataInicial={ini}&dataFinal={fim}")
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+            dados += r.json()
+        if len(dados) < 100:
+            raise ValueError(f"série curta: {len(dados)} linhas")
+        with open(os.path.join(DATA, "cdi.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["data", "cdi_dia_pct"])
+            for d in dados:
+                dd, mm, aa = d["data"].split("/")
+                w.writerow([f"{aa}-{mm}-{dd}", d["valor"]])
+        print(f"cdi.csv: {len(dados)} dias, último {dados[-1]['data']} = {dados[-1]['valor']}")
+    except Exception as e:
+        print(f"CDI não atualizado: {e}")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--ano", type=int)
@@ -217,3 +241,4 @@ if __name__ == "__main__":
     else:
         diario()
     ptax()
+    cdi()
